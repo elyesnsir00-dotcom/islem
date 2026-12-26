@@ -1,0 +1,48 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "SPIN: Simuler le modele correct",
+            "type": "shell",
+            "command": "spin",
+            "args": ["-p", "-g", "communication.pml"],
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "SPIN: Verifier le modele correct",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy", "Bypass",
+                "-Command",
+                "spin -a communication.pml; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; gcc -o pan.exe pan.c; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; .\\pan.exe -a"
+            ],
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "SPIN: Verifier le modele avec erreur",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy", "Bypass",
+                "-Command",
+                "spin -a communication_erreur.pml; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; gcc -o pan_erreur.exe pan.c; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; .\\pan_erreur.exe -a"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "SPIN: Rejouer le contre-exemple",
+            "type": "shell",
+            "command": "spin",
+            "args": ["-t", "-p", "-g", "communication_erreur.pml"],
+            "problemMatcher": []
+        }
+    ]
+}
